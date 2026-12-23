@@ -1,7 +1,5 @@
--- Запрос 1: Помесячная динамика выручки, заказов, среднего чека (AOV) и MoM-роста
--- Важно: берём только доставленные заказы (delivered),
--- и считаем уникальные заказы через COUNT(DISTINCT),
--- так как в одном заказе может быть несколько товаров (строк в order_items).
+-- Query 1: Monthly revenue, order volume, AOV, and MoM growth
+-- Note: delivered orders only; COUNT(DISTINCT order_id) prevents double-counting multi-item orders.
 
 WITH monthly_sales AS (
     SELECT
@@ -31,7 +29,9 @@ SELECT
     ) AS mom_growth_pct
 FROM monthly_sales
 ORDER BY order_month;
--- Запрос 2: Топ-10 товарных категорий по выручке + доля и накопительный итог (ABC-анализ)
+
+-- Query 2: Top 10 product categories by revenue with share and cumulative ABC total
+
 WITH category_sales AS (
     SELECT
         COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category,
@@ -66,8 +66,9 @@ SELECT *
 FROM ranked
 ORDER BY total_revenue DESC
 LIMIT 10;
--- Запрос 3: Сроки доставки и доля опозданий по штатам (от 300 заказов)
--- JULIANDAY() переводит текстовую дату в число дней для точного вычитания в SQLite.
+
+-- Query 3: Delivery time and late-delivery rate by customer state (min 300 orders)
+
 SELECT
     c.customer_state                                                       AS state,
     COUNT(DISTINCT o.order_id)                                             AS orders_count,
@@ -94,8 +95,9 @@ WHERE o.order_status = 'delivered'
 GROUP BY c.customer_state
 HAVING orders_count >= 300
 ORDER BY late_rate_pct DESC;
--- Запрос 4: Как опоздание доставки влияет на оценку клиента (review_score)
--- Берём последний отзыв на заказ через ROW_NUMBER(), чтобы не дублировать заказы.
+
+-- Query 4: Impact of late delivery on customer review scores (deduplicated via ROW_NUMBER)
+
 WITH latest_reviews AS (
     SELECT
         order_id,
@@ -130,7 +132,9 @@ SELECT
     ROUND(SUM(CASE WHEN review_score = 5 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2)  AS five_star_pct
 FROM delivery_review
 GROUP BY delivery_status;
--- Запрос 5: Доля повторных покупателей и средний интервал между покупками
+
+-- Query 5: Repeat buyer rate and average interval between orders (by customer_unique_id)
+
 WITH customer_orders AS (
     SELECT
         c.customer_unique_id,
@@ -166,7 +170,9 @@ SELECT
         WHERE prev_order_date IS NOT NULL
     ), 1)                                                                     AS avg_days_between_orders
 FROM customer_summary;
--- Запрос 6: Топ-10 продавцов по выручке и проверка концентрации (принцип Парето)
+
+-- Query 6: Top 10 sellers by revenue and marketplace concentration (Pareto check)
+
 WITH seller_sales AS (
     SELECT
         s.seller_id,
