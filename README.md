@@ -64,9 +64,8 @@ Identify **where the Olist marketplace loses revenue, customer satisfaction, and
 ## Repository Structure
 - `build_db.py` — loads the 9 CSV files into SQLite (`olist.db`)
 - `analysis.sql` — 6 annotated SQL queries
+- `export_bi_mart.py` — builds the flat BI dataset (`olist_bi_mart.csv`)
+- `olist_dashboard.pbix` — interactive Power BI dashboard
+- `dashboard.png` — dashboard preview
 - `README.md` — English project overview, findings, and recommendations
-
-## Next Steps
-- **Project 2:** Interactive BI dashboard (Power BI / Tableau / Looker Studio) built on this dataset.
-- **Projects 3–4:** Python EDA, cohort retention analysis, and statistical hypothesis testing (late delivery impact on review scores).
-- **Project 5:** Automated weekly KPI reporting from SQLite to Telegram via Python.
+- `readme_ru.md` — Russian version
